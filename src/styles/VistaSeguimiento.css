@@ -77,14 +77,20 @@
 }
 
 .icono-grande {
-  display: inline-grid;
+  display: grid;
   place-items: center;
   width: 86px;
   height: 86px;
+  margin: 0 auto;
   border-radius: 24px;
   background: #fff0df;
   color: var(--naranja);
   font-weight: 900;
+}
+
+.seguimiento section > .etiqueta {
+  display: block;
+  margin-top: 12px;
 }
 
 .linea-tiempo {

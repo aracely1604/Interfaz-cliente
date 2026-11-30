@@ -1,48 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Campo, formatoPesos, Logo } from './Componentes'
 import '../styles/VistaEntrega.css'
 
-const CLAVE_DATOS_ENTREGA = 'chicken_broaster_datos_entrega_sesion'
-
-const leerDatosEntrega = () => {
-  try {
-    const guardados = JSON.parse(sessionStorage.getItem(CLAVE_DATOS_ENTREGA) || 'null')
-    return guardados && typeof guardados === 'object' ? guardados : {}
-  } catch {
-    return {}
-  }
-}
-
 export default function VistaEntrega({ pedido, ir, usuario }) {
   const [datos, setDatos] = useState({ 
-    ...leerDatosEntrega(),
-    nombre: leerDatosEntrega().nombre || usuario?.nombres || '', 
-    apellido: leerDatosEntrega().apellido || usuario?.apellidos || '', 
+    nombre: usuario?.nombres || '', 
+    apellido: usuario?.apellidos || '', 
     tipoEntrega: pedido.tipoEntrega || 'delivery',
-    direccion: pedido.datosEntregaSugeridos?.direccion || leerDatosEntrega().direccion || '', 
-    referencia: pedido.datosEntregaSugeridos?.referencia || leerDatosEntrega().referencia || '', 
-    telefono: leerDatosEntrega().telefono || pedido.datosEntregaSugeridos?.telefono || usuario?.telefono || '', 
-    metodoPago: leerDatosEntrega().metodoPago || pedido.datosEntregaSugeridos?.metodoPago || 'efectivo', 
-    montoEfectivo: leerDatosEntrega().montoEfectivo || '' 
+    direccion: pedido.datosEntregaSugeridos?.direccion || '', 
+    referencia: pedido.datosEntregaSugeridos?.referencia || '', 
+    telefono: pedido.datosEntregaSugeridos?.telefono || usuario?.telefono || '', 
+    metodoPago: pedido.datosEntregaSugeridos?.metodoPago || 'efectivo', 
+    montoEfectivo: '' 
   });
   
   const [error, setError] = useState('');
   
-  useEffect(() => {
-    sessionStorage.setItem(CLAVE_DATOS_ENTREGA, JSON.stringify(datos));
-  }, [datos]);
-
-  useEffect(() => {
-    if (!usuario) return;
-    setDatos((actual) => ({
-      ...actual,
-      nombre: actual.nombre || usuario.nombres || '',
-      apellido: actual.apellido || usuario.apellidos || '',
-      telefono: actual.telefono || usuario.telefono || '',
-    }));
-  }, [usuario?.uid, usuario?.nombres, usuario?.apellidos, usuario?.telefono]);
-
-  const cambiar = (campo, valor) => setDatos((actual) => ({ ...actual, [campo]: valor }));
+  const cambiar = (campo, valor) => setDatos({ ...datos, [campo]: valor });
 
   const cambiarTipoEntrega = (tipoEntrega) => {
     cambiar('tipoEntrega', tipoEntrega);
@@ -148,6 +122,20 @@ export default function VistaEntrega({ pedido, ir, usuario }) {
               </div>
             </label>
 
+            <label className={`opcion-pago ${datos.metodoPago === 'transferencia' ? 'seleccionada' : ''}`}>
+              <input
+                type="radio"
+                name="pago"
+                checked={datos.metodoPago === 'transferencia'}
+                onChange={() => cambiar('metodoPago', 'transferencia')}
+              />
+              <span>🏦</span>
+              <div>
+                <b>Transferencia</b>
+                <small>Pago mediante transferencia bancaria.</small>
+              </div>
+            </label>
+
             <h2>¿Cómo quieres recibir tu pedido?</h2>
             <label className={`opcion-pago ${datos.tipoEntrega === 'delivery' ? 'seleccionada' : ''}`}>
               <input type="radio" name="tipoEntrega" checked={datos.tipoEntrega === 'delivery'} onChange={() => cambiarTipoEntrega('delivery')} />
@@ -157,7 +145,7 @@ export default function VistaEntrega({ pedido, ir, usuario }) {
             <label className={`opcion-pago ${datos.tipoEntrega === 'presencial' ? 'seleccionada' : ''}`}>
               <input type="radio" name="tipoEntrega" checked={datos.tipoEntrega === 'presencial'} onChange={() => cambiarTipoEntrega('presencial')} />
               <span>🏃</span>
-              <div><b>Retiro presencial · Gratis</b><small>Retira tu pedido en la dirección 2752.</small></div>
+              <div><b>Retiro presencial · Gratis</b><small>Retira tu pedido en la dirección Maipú 2752.</small></div>
             </label>
             {datos.tipoEntrega === 'delivery' ? (
               <>
@@ -176,7 +164,7 @@ export default function VistaEntrega({ pedido, ir, usuario }) {
                 />
               </>
             ) : (
-              <div className="direccion-retiro"><span>📍 Dirección para retirar</span><strong> Maipu 2752</strong></div>
+              <div className="direccion-retiro"><span>📍 Dirección para retirar</span><strong> Maipú 2752</strong></div>
             )}
 
             {error && <div className="alerta alerta-error">{error}</div>}
