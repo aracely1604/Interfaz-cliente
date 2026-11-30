@@ -243,6 +243,10 @@
   text-align: left;
 }
 
+.resumen-seguimiento.resumen-retiro {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .resumen-seguimiento div {
   display: grid;
   align-content: start;
@@ -280,6 +284,7 @@
   .linea-tiempo div span { font-size: 9px; }
   .linea-tiempo div:not(:last-child)::after { left: calc(50% + 20px); width: calc(100% - 28px); }
   .resumen-seguimiento { grid-template-columns: 1fr; }
+  .resumen-seguimiento.resumen-retiro { grid-template-columns: 1fr; }
   .codigo-final-card { padding: 20px; text-align: center; }
   .codigo-final-card p { max-width: none; }
   .seguimiento h1 { font-size: 34px; }
