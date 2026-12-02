@@ -71,6 +71,21 @@ const claveFechaSantiago = (valor) => {
 
 const esDeHoyEnSantiago = (fecha) => Boolean(fecha) && claveFechaSantiago(fecha) === claveFechaSantiago(new Date())
 
+const obtenerReferenciaPedido = (pedido) => {
+  if (pedido.codigoPedido) return pedido.codigoPedido
+  // Pedidos antiguos aún no guardan una referencia separada: mostrar una estable derivada del ID.
+  const caracteres = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+  const origen = String(pedido.id || pedido.codigoFinal || 'pedido')
+  let semilla = 0
+  for (const caracter of origen) semilla = (Math.imul(semilla, 31) + caracter.charCodeAt(0)) >>> 0
+  let sufijo = ''
+  for (let indice = 0; indice < 4; indice += 1) {
+    semilla = (Math.imul(semilla, 1664525) + 1013904223) >>> 0
+    sufijo += caracteres[semilla % caracteres.length]
+  }
+  return `PD${sufijo}`
+}
+
 export default function VistaSeguimiento({ ir, usuario }) {
   const [pedidos, setPedidos] = useState([])
   const [cargando, setCargando] = useState(true)
@@ -162,6 +177,7 @@ export default function VistaSeguimiento({ ir, usuario }) {
               const totalProductos = pedido.productos?.reduce((suma, item) => suma + Number(item.cantidad || 0), 0) || 0
               const totalPedido = pedido.totales?.total ?? pedido.total ?? 0
               const codigo = pedido.codigoFinal || pedido.id || '-'
+              const referenciaPedido = obtenerReferenciaPedido(pedido)
               const auto = pedido.repartidorAuto
                 ? [pedido.repartidorAuto.marca, pedido.repartidorAuto.color, pedido.repartidorAuto.patente].filter(Boolean).join(' · ')
                 : ''
@@ -170,7 +186,7 @@ export default function VistaSeguimiento({ ir, usuario }) {
                 <article className="pedido-seguimiento-card" key={pedido.id || codigo}>
                   <div className="encabezado-pedido-seguimiento">
                     <div>
-                      <span>{estadoActual === 'entregado' ? (retiroPresencial ? 'Pedido retirado' : 'Pedido entregado') : `Pedido ${codigo}`}</span>
+                      <span>{estadoActual === 'entregado' ? (retiroPresencial ? 'Pedido retirado' : 'Pedido entregado') : `Pedido ${referenciaPedido}`}</span>
                       <h2>{pasoActivo.titulo}</h2>
                     </div>
                     <small>Actualizado: {formatearFecha(pedido.actualizadoEn || pedido.creadoEn)}</small>

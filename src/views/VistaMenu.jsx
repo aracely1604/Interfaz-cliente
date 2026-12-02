@@ -7,7 +7,12 @@ export default function VistaMenu({ pedido, ir, cerrarSesion, usuario }) {
   const [opcionesElegidas, setOpcionesElegidas] = useState({});
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [avisoAgregado, setAvisoAgregado] = useState('');
+  const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('Todos');
   const cantidad = pedido.carrito.reduce((s, x) => s + x.cantidad, 0);
+  const categorias = ['Todos', ...new Set(productos.map((producto) => producto.categoria).filter(Boolean))];
+  const productosVisibles = categoriaSeleccionada === 'Todos'
+    ? productos
+    : productos.filter((producto) => producto.categoria === categoriaSeleccionada);
 
   useEffect(() => {
     if (!productoSeleccionado) return undefined;
@@ -58,8 +63,21 @@ export default function VistaMenu({ pedido, ir, cerrarSesion, usuario }) {
           </div>
           <p>Todo preparado al momento con ingredientes frescos.</p>
         </div>
+        <nav className="filtros-categorias" aria-label="Filtrar menú por categoría">
+          {categorias.map((categoria) => (
+            <button
+              key={categoria}
+              type="button"
+              className={categoriaSeleccionada === categoria ? 'activo' : ''}
+              aria-pressed={categoriaSeleccionada === categoria}
+              onClick={() => setCategoriaSeleccionada(categoria)}
+            >
+              {categoria}
+            </button>
+          ))}
+        </nav>
         <div className="grilla-productos">
-          {productos.map((p) => (
+          {productosVisibles.map((p) => (
             <article className="producto" key={p.id}>
               <button className="foto-producto" type="button" onClick={() => setProductoSeleccionado(p)} aria-label={`Ver foto y detalles de ${p.nombre}`}>
                 {p.imagen ? <img src={p.imagen} alt={p.nombre} loading="lazy" /> : <span>{p.icono}</span>}

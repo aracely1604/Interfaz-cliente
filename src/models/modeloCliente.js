@@ -36,6 +36,11 @@ const guardarLocales = (clientes) => localStorage.setItem(CLAVE, JSON.stringify(
 const guardarSesionLocal = (cliente) => localStorage.setItem(CLAVE_SESION, JSON.stringify(cliente));
 
 const generarCodigoFinal = () => String(Math.floor(1000 + Math.random() * 9000));
+const generarCodigoPedido = () => {
+  const caracteres = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const sufijo = Array.from({ length: 4 }, () => caracteres[Math.floor(Math.random() * caracteres.length)]).join('');
+  return `PD${sufijo}`;
+};
 
 export async function registrarCliente(datos) {
   if (firebaseConfigurado) {
@@ -148,6 +153,7 @@ export const enviarCorreoRecuperacion = async (correo) => {
 
 export async function guardarPedido(pedido) {
   const codigoFinal = generarCodigoFinal();
+  const codigoPedido = generarCodigoPedido();
   const datosEntrega = pedido.entrega || {};
   const tipoEntrega = pedido.tipoEntrega || datosEntrega.tipoEntrega || 'delivery';
   const costoDelivery = Number(pedido.delivery) || 0;
@@ -171,6 +177,7 @@ export async function guardarPedido(pedido) {
   const registroPedido = {
     id: codigoFinal,
     codigoFinal,
+    codigoPedido,
     estado: 'recibido',
     clienteId: pedido.clienteId || null,
     clienteCorreo: pedido.clienteCorreo || '',

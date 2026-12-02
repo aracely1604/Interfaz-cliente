@@ -64,6 +64,38 @@
   color: var(--suave);
 }
 
+.filtros-categorias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 24px 0 8px;
+}
+
+.filtros-categorias button {
+  padding: 9px 15px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: white;
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s, color .18s, border-color .18s;
+}
+
+.filtros-categorias button:hover,
+.filtros-categorias button.activo {
+  border-color: var(--naranja);
+  background: var(--naranja);
+  color: white;
+}
+
+.filtros-categorias button:focus-visible {
+  outline: 3px solid rgba(239, 47, 54, .28);
+  outline-offset: 2px;
+}
+
 .grilla-productos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
